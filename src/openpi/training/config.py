@@ -578,6 +578,9 @@ class LeRobotDualUR5eDataConfig(DataConfigFactory):
     """
 
     extra_delta_transform: bool = True
+    # For absolute TCP targets in rotvec format; ignored when delta conversion is disabled.
+    # Requires state[:14] = [left pose, left gripper, right pose, right gripper].
+    use_so3_delta: bool = False
 
     @override
     def create(self, assets_dirs: pathlib.Path, model_config: _model.BaseModelConfig) -> DataConfig:
@@ -615,23 +618,21 @@ class LeRobotDualUR5eDataConfig(DataConfigFactory):
             outputs=[dual_ur_policy.DualUROutputs()],
         )
 
-        # One additional data transform: pi0 models are trained on delta actions (relative to the first
-        # state in each action chunk). IF your data has ``absolute`` actions (e.g. target joint angles)
-        # you can uncomment the following line to convert the actions to delta actions. The only exception
-        # is for the gripper actions which are always absolute.
-        # In the example below, we would apply the delta conversion to the first 6 actions (joints) and
-        # leave the 7th action (gripper) unchanged, i.e. absolute.
-        # In UR5e, the raw actions in the dataset are already delta actions, so we *do not* need to
-        # apply a separate delta conversion (that's why it's commented out). Choose whether to apply this
-        # transform based on whether your dataset uses ``absolute`` or ``delta`` actions out of the box.
-
-        # extra delta transform.
+        # Convert absolute targets relative to the current observation. Keep grippers absolute.
+        # SO(3) mode uses base-frame translation differences and rotation composition;
+        # the legacy mode subtracts components (also suitable for joint-angle targets).
         if self.extra_delta_transform:
-            delta_action_mask = _transforms.make_bool_mask(6, -1, 6, -1)
-            data_transforms = data_transforms.push(
-                inputs=[_transforms.DeltaActions(delta_action_mask)],
-                outputs=[_transforms.AbsoluteActions(delta_action_mask)],
-            )
+            if self.use_so3_delta:
+                data_transforms = data_transforms.push(
+                    inputs=[_transforms.TCPRelativeActions()],
+                    outputs=[_transforms.TCPRelativeActions(inverse=True)],
+                )
+            else:
+                delta_action_mask = _transforms.make_bool_mask(6, -1, 6, -1)
+                data_transforms = data_transforms.push(
+                    inputs=[_transforms.DeltaActions(delta_action_mask)],
+                    outputs=[_transforms.AbsoluteActions(delta_action_mask)],
+                )
 
         # Model transforms include things like tokenizing the prompt and action targets
         # You do not need to change anything here for your own dataset.
@@ -1205,21 +1206,22 @@ _CONFIGS = [
         name="pi05_full_finetune_dual_ur",
         model=pi0_config.Pi0Config(pi05=True, action_horizon=50),
         data=LeRobotDualUR5eDataConfig(
-            repo_id="scylearning/clean_test_tube_with_brush_20260712_v01",
+            repo_id="scylearning/dry_and_seal_sample_vials_20261209_v01",
             # repo_id="scylearning/connect_glass_tube_to_rubber_tube_20260713_v01",
             base_config=DataConfig(prompt_from_task=False, action_sequence_keys=("action",)),
-            extra_delta_transform=False,
+            extra_delta_transform=True,
+            use_so3_delta=True,
         ),
         batch_size=64, # batchsize=24 is maximum for 1x 4090D GPU/ 30_000 steps with ~32h; batchsize=128 is maximum for 1x A800 GPU/ 30_000 steps with ~300h
         # log_interval=1,
-        # lr_schedule=_optimizer.CosineDecaySchedule(
-        #     warmup_steps=10_000,
-        #     peak_lr=5e-5,
-        #     decay_steps=1_000_000,
-        #     decay_lr=5e-5,
-        # ),
+        lr_schedule=_optimizer.CosineDecaySchedule(
+            warmup_steps=1_000,
+            peak_lr=2.5e-5,
+            decay_steps=50_000,
+            decay_lr=2.5e-6,
+        ),
         weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
-        save_interval=2500,
+        save_interval=10000,
         num_train_steps=50_000,
     ),
     TrainConfig(

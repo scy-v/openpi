@@ -7,6 +7,7 @@ import flax.traverse_util as traverse_util
 import jax
 import numpy as np
 from openpi_client import image_tools
+from scipy.spatial.transform import Rotation
 
 from openpi.models import tokenizer as _tokenizer
 from openpi.shared import array_typing as at
@@ -242,6 +243,48 @@ class AbsoluteActions(DataTransformFn):
         data["actions"] = actions
 
         return data
+
+
+@dataclasses.dataclass(frozen=True)
+class TCPRelativeActions(DataTransformFn):
+    """Convert absolute TCP targets to/from base-frame relative poses.
+
+    State is (D,) and actions are (T, A), before batching. Each arm starts
+    with [x, y, z, rx, ry, rz, gripper], aligned in state and actions.
+    Rotations use rotation vectors in radians. All targets in a chunk are
+    relative to the current state, with R_delta = R_target @ R_state.T.
+    Grippers, extra observations and padded action dimensions are unchanged.
+    """
+
+    inverse: bool = False
+    arm_offsets: tuple[int, ...] = (0, 7)
+
+    def __call__(self, data: DataDict) -> DataDict:
+        if "actions" not in data:
+            return data
+
+        state = np.asarray(data["state"])
+        actions = np.array(data["actions"], copy=True)
+        if state.ndim != 1 or actions.ndim != 2:
+            raise ValueError(f"Expected state (D,) and actions (T,A), got {state.shape} and {actions.shape}")
+        if not np.issubdtype(actions.dtype, np.floating):
+            raise TypeError("TCP actions must use a floating-point dtype")
+
+        for offset in self.arm_offsets:
+            if offset < 0 or state.shape[0] < offset + 7 or actions.shape[1] < offset + 7:
+                raise ValueError("Insufficient dimensions for TCP pose and gripper")
+            pos = slice(offset, offset + 3)
+            rot = slice(offset + 3, offset + 6)
+            state_rotation = Rotation.from_rotvec(state[rot])
+            action_rotation = Rotation.from_rotvec(actions[:, rot])
+            if self.inverse:
+                actions[:, pos] += state[pos]
+                actions[:, rot] = (action_rotation * state_rotation).as_rotvec()
+            else:
+                actions[:, pos] -= state[pos]
+                actions[:, rot] = (action_rotation * state_rotation.inv()).as_rotvec()
+
+        return {**data, "actions": actions}
 
 
 @dataclasses.dataclass(frozen=True)
