@@ -1,0 +1,48 @@
+{
+  "experiment": "dry_and_seal_sample_vials",
+  "evaluation": "openpi-native",
+  "policy_location": "local",
+  "episodes": [
+    {
+      "episode_index": 1,
+      "duration_sec": 114.40026511694305,
+      "status": "manual_success",
+      "action_batches": 148,
+      "completed": true,
+      "reason": "double_space",
+      "timestamp": "2026-12-11 17:33:34"
+    },
+    {
+      "episode_index": 2,
+      "duration_sec": 112.07581857300829,
+      "status": "manual_success",
+      "action_batches": 145,
+      "completed": true,
+      "reason": "double_space",
+      "timestamp": "2026-12-11 17:35:36"
+    },
+    {
+      "episode_index": 3,
+      "duration_sec": 114.44668007502332,
+      "status": "manual_success",
+      "action_batches": 148,
+      "completed": true,
+      "reason": "double_space",
+      "timestamp": "2026-12-11 17:37:41"
+    },
+    {
+      "episode_index": 4,
+      "duration_sec": 104.38802801608108,
+      "status": "manual_success",
+      "action_batches": 135,
+      "completed": true,
+      "reason": "double_space",
+      "timestamp": "2026-12-11 17:39:36"
+    }
+  ],
+  "summary": {
+    "episode_count": 4,
+    "success_count": 4,
+    "success_rate": 1.0
+  }
+}

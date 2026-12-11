@@ -1,0 +1,21 @@
+{
+  "experiment": "dry_and_seal_sample_vials",
+  "evaluation": "openpi-native",
+  "policy_location": "local",
+  "episodes": [
+    {
+      "episode_index": 1,
+      "duration_sec": 34.81230955303181,
+      "status": "keyboard_reset",
+      "action_batches": 45,
+      "completed": false,
+      "reason": "enter",
+      "timestamp": "2026-12-11 17:07:08"
+    }
+  ],
+  "summary": {
+    "episode_count": 1,
+    "success_count": 0,
+    "success_rate": 0.0
+  }
+}

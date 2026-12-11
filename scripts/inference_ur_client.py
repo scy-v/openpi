@@ -21,7 +21,6 @@ from lerobot.cameras.configs import ColorMode, Cv2Rotation
 from lerobot.cameras.realsense.camera_realsense import RealSenseCameraConfig
 from lerobot.cameras import make_cameras_from_configs
 home = Path.home()
-
 def update_latest_symlink(target: Path, link_name: Path):
     if link_name.exists() or link_name.is_symlink():
         link_name.unlink()

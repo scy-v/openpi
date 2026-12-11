@@ -35,7 +35,7 @@ model:
   name: "pi05_finetune_ur5e"
   # checkpoint_dir: "/home/suchenyu/.cache/openpi/openpi-assets/checkpoints/pi05_base" # base model
   # checkpoint_dir: "openpi/checkpoints/pi05_finetune_ur5e_4090/pick_greencube_into_trashbin_20251102_v02_action10/29999"  # opposite mid no object in bin. horizon 10
-  checkpoint_dir: "openpi/checkpoints/pi05_finetune_ur5e_4090/pick_greencube_into_trashbin_20251103_v03_action10/29999"  # left side horizon 10
+  checkpoint_dir: "openpi/checkpoints/pi05_finetune_ur5e_4090/pick_greencube_into_trashbin_20251103_v03_action50/29999"  # left side horizon 10
   # checkpoint_dir: "openpi/checkpoints/pi05_finetune_ur5e_4090/pick_greencube_into_trashbin_20251104_v04_action10/29999"  # right side horizon 10
   # checkpoint_dir: "openpi/checkpoints/pi05_finetune_ur5e_4090/pick_greencube_into_trashbin_20251105_v05_action10/29999"  # opposite mid with object in bin. horizon 10
   # checkpoint_dir: "openpi/checkpoints/pi05_finetune_ur5e_a800/pick_greencube_into_trashbin_20251103_v03_action50/34000"  #left side horizon 50

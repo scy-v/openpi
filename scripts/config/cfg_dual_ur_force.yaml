@@ -1,0 +1,82 @@
+experiment:
+  name: dry_and_seal_sample_vials
+output_root: ./results
+fps: 20  # VR dataset sampling rate, camera rate and action-row playback rate
+
+policy:
+  location: local  # local or server; the server must run the same training config
+  host: 127.0.0.1
+  port: 8000
+  cuda_visible_devices: "0"
+
+task:
+  description: "Dry and seal the sample vials."
+
+video:
+  fps: 15
+  visualize: true
+
+record:
+  num_episodes: 80
+  episode_timeout_sec: 6000
+  show_action_fps: false
+  show_inference_fps: false
+  show_time: false
+
+robot:
+  control_space: force
+  debug: false  # matches VR: skips arm motion; grippers still operate
+  action_horizon: 10  # rows to execute before collecting a new observation
+  left_robot_ip: "192.168.201.11"
+  right_robot_ip: "192.168.201.12"
+  left_init_joints: [2.84321797, -0.71792474, 2.11255637, 3.60448090, -0.82721499, -0.41082626]
+  right_init_joints: [3.44107988, -2.42349061, -2.11253955, -0.46240618, 0.82591113, 0.40854692]
+  reset_joint_speed: 0.4
+  reset_joint_acceleration: 0.5
+  open_position: 1.0
+  force_mode:
+    kp: 1350
+    kd: 350
+    kp_rot: 25
+    kd_rot: 6
+    gain_scale: 1.6
+    pos_delta: 0.3
+    vel_delta: 4.0
+    rot_error_cutoff_deg: 90
+    select_vector: [1, 1, 1, 1, 1, 1]
+    force_limit: [2, 2, 2, 2, 2, 2]
+  payload:
+    left:
+      mass: 1.53
+      cog: [0.012, -0.019, 0.071]
+    right:
+      mass: 1.57
+      cog: [0.007, -0.007, 0.058]
+  gripper:
+    use_gripper: true
+    position_thresholds: [0.25, 0.75]  # below 0.25 -> 0, below 0.75 -> 500, otherwise -> 1000
+    gripper_bin_threshold: 0.98  # feedback label only
+    left_gripper_port: "/dev/ur5e_left_gripper"
+    right_gripper_port: "/dev/ur5e_right_gripper"
+    left_gripper_force: 50
+    left_gripper_speed: 100
+    right_gripper_force: 50
+    right_gripper_speed: 100
+    gripper_reverse: false
+
+cameras:
+  left_wrist_cam_serial: "944622073455"
+  right_wrist_cam_serial: "349422070684"
+  exterior_cam_serial: "346222071653"
+  width: 640
+  height: 480
+
+model:
+  name: pi05_full_finetune_dual_ur
+  checkpoint_dir: "checkpoints/pi05_full_finetune_dual_ur/dry_and_seal_sample_vials_20261209_v01_so3_full"
+  checkpoint_step: 20000  # latest numeric step, or specify an exact step
+  sample_steps: 10
+  # 26 training inputs, one-based: left pose + gripper, right pose + gripper,
+  # then left and right tool0 wrenches (Fx, Fy, Fz, Tx, Ty, Tz).
+  # Precedence: --obs-indices, OBS_INDICES, then this list. null selects all 96 in disk order.
+  obs_indices: [1, 2, 3, 4, 5, 6, 19, 20, 21, 22, 23, 24, 25, 38, 13, 14, 15, 16, 17, 18, 32, 33, 34, 35, 36, 37]

@@ -1161,7 +1161,7 @@ _CONFIGS = [
         name="pi05_finetune_ur5e",
         model=pi0_config.Pi0Config(pi05=True, action_horizon=50, paligemma_variant="gemma_2b_lora", action_expert_variant="gemma_300m_lora"),
         data=LeRobotUR5eDataConfig(
-            repo_id="scylearning/insert_cork_20260320_v01",
+            repo_id="scylearning/pick_greencube_into_trashbin_20251103_v03_action50",
             base_config=DataConfig(prompt_from_task=False, action_sequence_keys=("action",)),
             extra_delta_transform=False,
         ),

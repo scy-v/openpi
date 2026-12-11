@@ -1,0 +1,66 @@
+{
+  "experiment": "dry_and_seal_sample_vials",
+  "evaluation": "openpi-native",
+  "policy_location": "local",
+  "episodes": [
+    {
+      "episode_index": 1,
+      "duration_sec": 45.66600413399283,
+      "status": "keyboard_reset",
+      "action_batches": 59,
+      "completed": false,
+      "reason": "enter",
+      "timestamp": "2026-12-11 16:37:10"
+    },
+    {
+      "episode_index": 2,
+      "duration_sec": 111.46548527199775,
+      "status": "manual_success",
+      "action_batches": 144,
+      "completed": true,
+      "reason": "double_space",
+      "timestamp": "2026-12-11 16:39:30"
+    },
+    {
+      "episode_index": 3,
+      "duration_sec": 85.8656389019452,
+      "status": "manual_success",
+      "action_batches": 111,
+      "completed": true,
+      "reason": "double_space",
+      "timestamp": "2026-12-11 16:41:08"
+    },
+    {
+      "episode_index": 4,
+      "duration_sec": 94.46844362595584,
+      "status": "manual_success",
+      "action_batches": 122,
+      "completed": true,
+      "reason": "double_space",
+      "timestamp": "2026-12-11 16:43:00"
+    },
+    {
+      "episode_index": 5,
+      "duration_sec": 61.117579646990635,
+      "status": "keyboard_reset",
+      "action_batches": 79,
+      "completed": false,
+      "reason": "enter",
+      "timestamp": "2026-12-11 16:44:12"
+    },
+    {
+      "episode_index": 6,
+      "duration_sec": 47.24364578793757,
+      "status": "keyboard_reset",
+      "action_batches": 61,
+      "completed": false,
+      "reason": "enter",
+      "timestamp": "2026-12-11 16:45:51"
+    }
+  ],
+  "summary": {
+    "episode_count": 6,
+    "success_count": 3,
+    "success_rate": 0.5
+  }
+}
