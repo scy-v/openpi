@@ -97,3 +97,43 @@ class DualUROutputs(transforms.DataTransformFn):
         # For UR5e, we only return the first 7 actions (since the rest is padding).
         # For your own dataset, replace `7` with the action dimension of your dataset.
         return {"actions": np.asarray(data["actions"][:, :14])}
+
+@dataclasses.dataclass(frozen=True)
+class DualURPikaInputs(transforms.DataTransformFn):
+    """Convert dual-wrist PIKA observations to OpenPI model inputs.
+
+    Expected inputs:
+        observation/state: (14,)
+        observation/left_wrist_image: RGB image
+        observation/right_wrist_image: RGB image
+        actions: (action_horizon, 14)
+        prompt: language instruction
+    """
+
+    model_type: _model.ModelType
+
+    def __call__(self, data: dict) -> dict:
+        left_wrist_image = _parse_image(data["observation/left_wrist_image"])
+        right_wrist_image = _parse_image(data["observation/right_wrist_image"])
+
+        inputs = {
+            "state": data["observation/state"],
+            "image": {
+                "base_0_rgb": np.zeros_like(left_wrist_image),
+                "left_wrist_0_rgb": left_wrist_image,
+                "right_wrist_0_rgb": right_wrist_image,
+            },
+            "image_mask": {
+                "base_0_rgb": np.False_,
+                "left_wrist_0_rgb": np.True_,
+                "right_wrist_0_rgb": np.True_,
+            },
+        }
+
+        if "actions" in data:
+            inputs["actions"] = data["actions"]
+
+        if "prompt" in data:
+            inputs["prompt"] = data["prompt"]
+
+        return inputs

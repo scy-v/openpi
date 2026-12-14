@@ -288,6 +288,48 @@ class TCPRelativeActions(DataTransformFn):
 
 
 @dataclasses.dataclass(frozen=True)
+class TCPEulerRelativeActions(DataTransformFn):
+    """Convert absolute RPY targets to/from poses in the current TCP frame.
+
+    Each arm uses [x, y, z, roll, pitch, yaw, gripper] with extrinsic xyz
+    angles in radians. All targets in a chunk use T_delta = inv(T_state) @ T_target.
+    Grippers, extra observations and padded action dimensions are unchanged.
+    """
+
+    inverse: bool = False
+    arm_offsets: tuple[int, ...] = (0, 7)
+
+    def __call__(self, data: DataDict) -> DataDict:
+        if "actions" not in data:
+            return data
+
+        state = np.asarray(data["state"])
+        actions = np.array(data["actions"], copy=True)
+        if state.ndim != 1 or actions.ndim != 2:
+            raise ValueError(f"Expected state (D,) and actions (T,A), got {state.shape} and {actions.shape}")
+        if not np.issubdtype(actions.dtype, np.floating):
+            raise TypeError("TCP actions must use a floating-point dtype")
+
+        for offset in self.arm_offsets:
+            if offset < 0 or state.shape[0] < offset + 7 or actions.shape[1] < offset + 7:
+                raise ValueError("Insufficient dimensions for TCP pose and gripper")
+            pos = slice(offset, offset + 3)
+            rot = slice(offset + 3, offset + 6)
+            state_rotation = Rotation.from_euler("xyz", state[rot]).as_matrix()
+            action_rotation = Rotation.from_euler("xyz", actions[:, rot]).as_matrix()
+            # Positions are stored as row vectors, so rotations multiply on the right.
+            if self.inverse:
+                actions[:, pos] = actions[:, pos] @ state_rotation.T + state[pos]
+                action_rotation = state_rotation @ action_rotation
+            else:
+                actions[:, pos] = (actions[:, pos] - state[pos]) @ state_rotation
+                action_rotation = state_rotation.T @ action_rotation
+            actions[:, rot] = Rotation.from_matrix(action_rotation).as_euler("xyz")
+
+        return {**data, "actions": actions}
+
+
+@dataclasses.dataclass(frozen=True)
 class TokenizePrompt(DataTransformFn):
     tokenizer: _tokenizer.PaligemmaTokenizer
     discrete_state_input: bool = False
