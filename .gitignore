@@ -172,6 +172,3 @@ cython_debug/
 
 # Local inference logs
 log_*.yaml
-
-# Local copies of the PIKA dataset release archives.
-/data_archives/*.tar.gz
